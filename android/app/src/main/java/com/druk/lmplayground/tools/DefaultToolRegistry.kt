@@ -19,4 +19,8 @@ fun ToolRegistry.Companion.createDefault(context: Context): ToolRegistry =
         register(WebSearchTool(webLinkStore))
         register(WebFetchTool(webLinkStore))
         register(JavaScriptTool(context))
+        // Device-control tools (off by default; each needs a special
+        // permission the user grants from Settings → Tools).
+        register(FileAccessTool())
+        register(UiAccessTool())
     }

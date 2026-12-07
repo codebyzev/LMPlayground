@@ -17,6 +17,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,7 +30,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.druk.lmplayground.tools.AgentPermissions
+import com.druk.lmplayground.tools.FileAccessTool
+import com.druk.lmplayground.tools.UiAccessTool
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,6 +80,18 @@ private val TOOL_UI: Map<String, ToolUiInfo> = mapOf(
         R.string.tool_web_fetch_desc,
         R.string.tool_web_fetch_example,
         Icons.Outlined.Public,
+    ),
+    FileAccessTool.NAME to ToolUiInfo(
+        R.string.tool_file_access_title,
+        R.string.tool_file_access_desc,
+        R.string.tool_file_access_example,
+        Icons.Outlined.Folder,
+    ),
+    UiAccessTool.NAME to ToolUiInfo(
+        R.string.tool_ui_access_title,
+        R.string.tool_ui_access_desc,
+        R.string.tool_ui_access_example,
+        Icons.Outlined.TouchApp,
     ),
 )
 
@@ -130,10 +154,22 @@ private fun ToolRow(
     onToggle: (Boolean) -> Unit,
 ) {
     val ui = TOOL_UI[tool.name]
+    val context = LocalContext.current
+    // Device-control tools also need an Android permission the user grants
+    // on a system screen. Re-check whenever we come back from it.
+    var permissionGranted by remember { mutableStateOf(AgentPermissions.isGranted(context, tool.name)) }
+    LifecycleResumeEffect(tool.name) {
+        permissionGranted = AgentPermissions.isGranted(context, tool.name)
+        onPauseOrDispose {}
+    }
+    val toggle: (Boolean) -> Unit = { value ->
+        onToggle(value)
+        if (value && permissionGranted == false) AgentPermissions.openSettings(context, tool.name)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onToggle(!enabled) }
+            .clickable { toggle(!enabled) }
             .padding(16.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -165,11 +201,38 @@ private fun ToolRow(
                     fontStyle = FontStyle.Italic,
                 )
             }
+            if (enabled && permissionGranted != null) {
+                Spacer(Modifier.height(4.dp))
+                if (permissionGranted == true) {
+                    Text(
+                        text = stringResource(R.string.tool_permission_granted),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.tool_permission_needed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.clickable { AgentPermissions.openSettings(context, tool.name) },
+                    )
+                    if (tool.name == UiAccessTool.NAME) {
+                        Text(
+                            text = stringResource(R.string.tool_restricted_settings_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(onClick = { AgentPermissions.openAppInfo(context) }) {
+                            Text(stringResource(R.string.tool_open_app_info))
+                        }
+                    }
+                }
+            }
         }
         Spacer(Modifier.width(8.dp))
         Switch(
             checked = enabled,
-            onCheckedChange = onToggle,
+            onCheckedChange = toggle,
             modifier = Modifier.align(Alignment.CenterVertically),
         )
     }

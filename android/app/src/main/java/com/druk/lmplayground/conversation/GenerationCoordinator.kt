@@ -11,6 +11,8 @@ import com.druk.lmplayground.App
 import com.druk.lmplayground.R
 import com.druk.lmplayground.inference.ModelRuntime
 import com.druk.lmplayground.storage.StoragePreferences
+import com.druk.lmplayground.tools.FileAccessTool
+import com.druk.lmplayground.tools.UiAccessTool
 import com.druk.llamacpp.tools.ToolRegistry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +26,10 @@ import java.io.File
 // Minimum gap between per-token haptic ticks. ~60 ms (≈16/s) reads as
 // distinct typewriter taps rather than a continuous buzz on fast streams.
 private const val HAPTIC_MIN_INTERVAL_MS = 60L
+
+/** Tool-round limits when the device-control tools are on (default is 5). */
+private const val AGENT_UI_MAX_TOOL_ROUNDS = 40
+private const val AGENT_FILE_MAX_TOOL_ROUNDS = 15
 
 /**
  * Drives the engine side of a single generation turn: image staging, tool
@@ -277,6 +283,13 @@ class GenerationCoordinator(
                         return toolRegistry.executeToolCalls(toolCallsJson)
                     }
                     override fun cancelInFlight() = toolRegistry.cancelInFlight()
+                },
+                // Operating the phone takes many small steps (read screen,
+                // tap, type, ...), far more than the default 5 tool rounds.
+                maxToolRounds = when {
+                    toolRegistry.isToolEnabled(UiAccessTool.NAME) -> AGENT_UI_MAX_TOOL_ROUNDS
+                    toolRegistry.isToolEnabled(FileAccessTool.NAME) -> AGENT_FILE_MAX_TOOL_ROUNDS
+                    else -> ToolCallLoop.DEFAULT_MAX_TOOL_ROUNDS
                 },
                 observer = object : ToolCallLoop.Observer {
                     override fun onToolCalls(calls: List<ToolCallRecord>) {

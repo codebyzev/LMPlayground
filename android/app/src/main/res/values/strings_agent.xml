@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the "AI file access" / "AI UI access" tools. English only. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="tool_file_access_title">AI file access</string>
+    <string name="tool_file_access_desc">Lets the model list, read, write, move, copy, delete and search files in your phone\'s storage, like a file manager. Needs \"All files access\".</string>
+    <string name="tool_file_access_example">\"Find every PDF in Download and move them into Documents/PDFs.\"</string>
+    <string name="tool_ui_access_title">AI UI access</string>
+    <string name="tool_ui_access_desc">Lets the model see your screen and tap, type, scroll, swipe and open apps, the way you would. Needs the LM Playground accessibility service turned on.</string>
+    <string name="tool_ui_access_example">\"Open Settings and turn on dark mode.\"</string>
+    <string name="tool_permission_granted">Permission granted</string>
+    <string name="tool_permission_needed">Permission needed — tap to grant</string>
+    <string name="tool_restricted_settings_hint">Accessibility switch greyed out? Open App info → ⋮ menu → \"Allow restricted settings\", then try again.</string>
+    <string name="tool_open_app_info">Open App info</string>
+    <string name="agent_accessibility_label">LM Playground AI UI access</string>
+    <string name="agent_accessibility_summary">Lets the model loaded in LM Playground read the screen and operate apps for you.</string>
+    <string name="agent_accessibility_description">When on, the AI model you load in LM Playground can see what is on your screen and tap, type, scroll and open apps when you ask it to complete a task. It only acts while it is answering a message in a chat where \"AI UI access\" is enabled. Everything runs on your device.</string>
+</resources>

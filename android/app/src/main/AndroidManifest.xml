@@ -12,6 +12,20 @@
          transcribed on device by the bundled speech model. Never uploaded. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- "AI file access" tool: lets the model work with files in shared
+         storage. Granted by the user via Settings > All files access. -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <!-- "AI UI access" tool: lets the model find and open launcher apps. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <!-- Large-screen / Chromebook posture: app works without touch input and
          supports freeform window management. Keeping these as required="false"
          ensures Play Store still surfaces the app to phones. -->
@@ -68,6 +82,22 @@
             android:process=":llama"
             android:foregroundServiceType="dataSync"
             android:exported="false" />
+
+        <!-- "AI UI access" tool: accessibility service the user switches on in
+             Android's Accessibility settings. Lets the loaded model read the
+             screen and tap / type / scroll. See AgentAccessibilityService. -->
+        <service
+            android:name="com.druk.lmplayground.tools.AgentAccessibilityService"
+            android:exported="true"
+            android:label="@string/agent_accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/agent_accessibility_service" />
+        </service>
 
         <!-- AppCompat per-app language: enables automatic storage of the user's language
              preference on pre-Android 13 devices. On Android 13+ the system handles it
