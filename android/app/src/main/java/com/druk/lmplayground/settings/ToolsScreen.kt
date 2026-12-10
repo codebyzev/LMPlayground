@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.druk.lmplayground.tools.AgentPermissions
 import com.druk.lmplayground.tools.FileAccessTool
+import com.druk.lmplayground.tools.RootShellTool
 import com.druk.lmplayground.tools.UiAccessTool
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,6 +94,12 @@ private val TOOL_UI: Map<String, ToolUiInfo> = mapOf(
         R.string.tool_ui_access_desc,
         R.string.tool_ui_access_example,
         Icons.Outlined.TouchApp,
+    ),
+    RootShellTool.NAME to ToolUiInfo(
+        R.string.tool_root_shell_title,
+        R.string.tool_root_shell_desc,
+        R.string.tool_root_shell_example,
+        Icons.Outlined.Terminal,
     ),
 )
 
@@ -203,7 +211,9 @@ private fun ToolRow(
             }
             if (enabled && permissionGranted != null) {
                 Spacer(Modifier.height(4.dp))
-                if (permissionGranted == true) {
+                if (tool.name == RootShellTool.NAME) {
+                    RootShellExtras(suFound = permissionGranted == true)
+                } else if (permissionGranted == true) {
                     Text(
                         text = stringResource(R.string.tool_permission_granted),
                         style = MaterialTheme.typography.bodySmall,
@@ -234,6 +244,50 @@ private fun ToolRow(
             checked = enabled,
             onCheckedChange = toggle,
             modifier = Modifier.align(Alignment.CenterVertically),
+        )
+    }
+}
+
+/** Extra controls under "AI root shell": root status and the approval switch. */
+@Composable
+private fun RootShellExtras(suFound: Boolean) {
+    val context = LocalContext.current
+    var confirm by remember { mutableStateOf(RootShellTool.requiresApproval(context)) }
+    Text(
+        text = stringResource(
+            if (suFound) R.string.tool_root_grant_hint else R.string.tool_root_permission_needed
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (suFound) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+    )
+    Spacer(Modifier.height(8.dp))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                confirm = !confirm
+                RootShellTool.setRequiresApproval(context, confirm)
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.tool_root_confirm_title),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.tool_root_confirm_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Switch(
+            checked = confirm,
+            onCheckedChange = {
+                confirm = it
+                RootShellTool.setRequiresApproval(context, it)
+            },
         )
     }
 }

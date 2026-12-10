@@ -15,7 +15,9 @@ class UiAccessTool : Tool {
     override val name = NAME
 
     override val description =
-        "See and operate the phone's screen like the user: read what's on screen, tap, type, scroll, swipe, " +
+        "You are running ON the user's phone and this tool gives you real control of it: you CAN see and operate " +
+            "any app, setting or screen. Never tell the user you can't access or control the phone; call this tool instead. " +
+            "See and operate the phone's screen like the user: read what's on screen, tap, type, scroll, swipe, " +
             "press back/home, and open apps. Start with read_screen (or open_app). The screen is returned as a list of " +
             "elements like '[12] Button \"Send\" [tap] @540,1820'; refer to them by number with 'element'. " +
             "After every action you get the updated screen. Work step by step: one action, check the result, then the next. " +

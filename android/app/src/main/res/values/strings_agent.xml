@@ -14,4 +14,16 @@
     <string name="agent_accessibility_label">LM Playground AI UI access</string>
     <string name="agent_accessibility_summary">Lets the model loaded in LM Playground read the screen and operate apps for you.</string>
     <string name="agent_accessibility_description">When on, the AI model you load in LM Playground can see what is on your screen and tap, type, scroll and open apps when you ask it to complete a task. It only acts while it is answering a message in a chat where \"AI UI access\" is enabled. Everything runs on your device.</string>
+    <string name="tool_root_shell_title">AI root shell</string>
+    <string name="tool_root_shell_desc">Lets the model run shell commands as root (Magisk/KernelSU) and read the output: scripts, pm, am, settings, input, dumpsys, logcat and more. A wrong command can delete data or break the phone.</string>
+    <string name="tool_root_shell_example">\"Write a script that lists my 10 biggest apps, then run it.\"</string>
+    <string name="tool_root_confirm_title">Ask before each root command</string>
+    <string name="tool_root_confirm_desc">Shows every command in a notification with Run / Block. Turning this off lets the model run anything as root on its own.</string>
+    <string name="tool_root_permission_needed">No root (su) found — install Magisk or KernelSU</string>
+    <string name="tool_root_grant_hint">The first command makes Magisk ask to grant LM Playground superuser access — tap Grant.</string>
+    <string name="root_approval_title">AI wants to run a root command</string>
+    <string name="root_approval_run">Run</string>
+    <string name="root_approval_block">Block</string>
+    <string name="root_approval_channel">Root command approval</string>
+    <string name="root_approval_channel_desc">Asks you before the AI model runs a command as root.</string>
 </resources>

@@ -6,7 +6,9 @@ It adds two new switches under **Settings → Tools**:
 - **AI file access**: the loaded model can list, read, write, append, make folders, move or rename, copy, delete, and search files in your phone's storage.
 - **AI UI access**: the model can read what's on your screen and tap, long-press, type, scroll, swipe, press Back/Home/Recents, open notifications or quick settings, launch apps, and switch back to the chat when it's done.
 
-Both switches are off by default. You can also turn them on or off for a single model from that model's settings sheet, the same way as the existing tools.
+- **AI root shell** (rooted phones only, Magisk or KernelSU): the model can run shell commands and multi-line scripts as root and read their output. The working folder carries over between commands, and each result reports the exit code. There's an **Ask before each root command** switch, on by default. While it's on, every command shows up as a notification with **Run** and **Block** buttons, and nothing runs until you tap Run.
+
+All three switches are off by default. You can also turn them on or off for a single model from that model's settings sheet, the same way as the existing tools.
 
 ## Build the APK with GitHub (no PC setup needed)
 
@@ -26,6 +28,13 @@ Both switches are off by default. You can also turn them on or off for a single 
    - **If that switch is greyed out** ("Restricted setting"): Android 13 blocks accessibility for apps that weren't installed from an app store. Tap **Open App info** in the tool's row, open the **⋮** menu in the top-right corner, choose **Allow restricted settings**, then go back and turn the service on.
 4. Use a model that supports tool calling. The model list shows a tools badge on those. Recent Qwen models are a good starting point. Larger models are far more reliable at multi-step phone control than tiny ones.
 
+## Root shell setup
+
+1. **Settings → Tools → AI root shell**: turn it on. If the row says no root was found, Magisk isn't active.
+2. Allow notifications for LM Playground, so the Run/Block approvals can appear.
+3. The first time the model runs a command, Magisk asks whether to grant LM Playground superuser access. Tap **Grant**. If you denied it by mistake, change it in Magisk under **Superuser**.
+4. Only turn off **Ask before each root command** if you trust the model to run anything on its own.
+
 ## What to expect
 
 - During a phone task, the app shows each step in the chat as a tool call: the action it took, plus the screen it saw afterwards.
@@ -41,6 +50,7 @@ New:
 - `android/app/src/main/java/com/druk/lmplayground/tools/UiAccessTool.kt`
 - `android/app/src/main/java/com/druk/lmplayground/tools/AgentAccessibilityService.kt`
 - `android/app/src/main/java/com/druk/lmplayground/tools/AgentPermissions.kt`
+- `android/app/src/main/java/com/druk/lmplayground/tools/RootShellTool.kt`
 - `android/app/src/main/res/xml/agent_accessibility_service.xml`
 - `android/app/src/main/res/values/strings_agent.xml`
 - `.github/workflows/build-agent-apk.yml`

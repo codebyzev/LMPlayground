@@ -12,6 +12,7 @@ import com.druk.lmplayground.R
 import com.druk.lmplayground.inference.ModelRuntime
 import com.druk.lmplayground.storage.StoragePreferences
 import com.druk.lmplayground.tools.FileAccessTool
+import com.druk.lmplayground.tools.RootShellTool
 import com.druk.lmplayground.tools.UiAccessTool
 import com.druk.llamacpp.tools.ToolRegistry
 import kotlinx.coroutines.CancellationException
@@ -287,7 +288,8 @@ class GenerationCoordinator(
                 // Operating the phone takes many small steps (read screen,
                 // tap, type, ...), far more than the default 5 tool rounds.
                 maxToolRounds = when {
-                    toolRegistry.isToolEnabled(UiAccessTool.NAME) -> AGENT_UI_MAX_TOOL_ROUNDS
+                    toolRegistry.isToolEnabled(UiAccessTool.NAME) ||
+                        toolRegistry.isToolEnabled(RootShellTool.NAME) -> AGENT_UI_MAX_TOOL_ROUNDS
                     toolRegistry.isToolEnabled(FileAccessTool.NAME) -> AGENT_FILE_MAX_TOOL_ROUNDS
                     else -> ToolCallLoop.DEFAULT_MAX_TOOL_ROUNDS
                 },

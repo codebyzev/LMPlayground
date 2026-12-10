@@ -19,6 +19,7 @@ object AgentPermissions {
     fun isGranted(context: Context, toolName: String): Boolean? = when (toolName) {
         FileAccessTool.NAME -> Environment.isExternalStorageManager()
         UiAccessTool.NAME -> AgentAccessibilityService.isEnabled(context)
+        RootShellTool.NAME -> RootShellTool.suPresent()
         else -> null
     }
 
@@ -33,6 +34,12 @@ object AgentPermissions {
                 Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION),
             )
             UiAccessTool.NAME -> listOf(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            // Root is granted inside Magisk (or KernelSU) on the first `su`
+            // call; the best we can do is open the root manager.
+            RootShellTool.NAME -> listOfNotNull(
+                context.packageManager.getLaunchIntentForPackage("com.topjohnwu.magisk"),
+                context.packageManager.getLaunchIntentForPackage("me.weishu.kernelsu"),
+            )
             else -> return
         }
         for (intent in intents) {

@@ -99,6 +99,12 @@
                 android:resource="@xml/agent_accessibility_service" />
         </service>
 
+        <!-- "AI root shell" tool: Run / Block buttons on the approval
+             notification. Not exported; only our PendingIntents reach it. -->
+        <receiver
+            android:name="com.druk.lmplayground.tools.RootApprovalReceiver"
+            android:exported="false" />
+
         <!-- AppCompat per-app language: enables automatic storage of the user's language
              preference on pre-Android 13 devices. On Android 13+ the system handles it
              via the android:localeConfig declaration above. -->

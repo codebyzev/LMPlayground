@@ -24,7 +24,8 @@ class FileAccessTool : Tool {
     override val name = NAME
 
     override val description =
-        "Work with files on the phone's shared storage (Download, Documents, DCIM, Pictures, Music, etc.) like a file manager. " +
+        "You have real access to the user's files through this tool; never say you can't access files, call it instead. " +
+            "Work with files on the phone's shared storage (Download, Documents, DCIM, Pictures, Music, etc.) like a file manager. " +
             "Paths may be absolute or relative to the storage root, e.g. 'Download/notes.txt'. " +
             "Actions: list (folder contents), read (text file, use offset for long files), write (create/overwrite text file), " +
             "append, mkdir, move (also renames), copy, delete (set recursive=true for non-empty folders), info, " +

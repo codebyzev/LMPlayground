@@ -23,4 +23,5 @@ fun ToolRegistry.Companion.createDefault(context: Context): ToolRegistry =
         // permission the user grants from Settings → Tools).
         register(FileAccessTool())
         register(UiAccessTool())
+        register(RootShellTool(context.applicationContext))
     }
